@@ -50,8 +50,18 @@ class Connection(object):
                 await self.disconnect()
 
     def send(self, msg):
-        if self.writer:
-            self.writer.write((msg.strip() + '\n').encode(self.encoding))
+        """TODO: Implement this function"""
+        if not self.writer or not self.connected:
+            return
+    
+        # Encode message and add newline to match the readline() in read()
+        encoded_msg = (msg + '\n').encode(self.encoding)
+        self.writer.write(encoded_msg)
+    
+        # Schedule the drain operation to ensure data is sent
+        if hasattr(self.writer, 'drain'):
+            # Create a task to drain the writer buffer
+            asyncio.create_task(self.writer.drain())
 
     async def read(self):
         if not self.reader:
