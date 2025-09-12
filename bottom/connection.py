@@ -31,7 +31,9 @@ class Connection(object):
             "CLIENT_DISCONNECT", host=self.host, port=self.port)
 
     @property
+    @property
     def connected(self):
+        """TODO: Implement this function"""
         return self._connected
 
     async def run(self):
