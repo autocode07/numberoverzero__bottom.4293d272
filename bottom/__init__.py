@@ -46,7 +46,10 @@ class Client(event.EventsMixin):
         await self.connection.run()
 
     def on(self, command):
-        '''
+        """
         Decorate a function to be invoked when a :param:`command` occurs.
-        '''
-        return super().on(command.upper())
+        """
+        def decorator(handler):
+            self.add_handler(command, handler)
+            return handler
+        return decorator
