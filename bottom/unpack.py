@@ -192,8 +192,6 @@ def split_line(msg):
         raise ValueError("Invalid line")
 
     prefix = match.group("prefix") or ''
-    command = match.group("command")
-    params = (match.group('params') or '').split()
     message = match.group('message') or ''
 
     if message:
