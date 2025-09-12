@@ -38,7 +38,9 @@ class Client(event.EventsMixin):
         await self.connection.disconnect()
 
     @property
+    @property
     def connected(self):
+        """TODO: Implement this function"""
         return self.connection.connected
 
     async def run(self):
