@@ -203,66 +203,33 @@ def split_line(msg):
 
 
 def unpack_command(msg):
-    prefix, command, params = split_line(msg.strip())
-    command = synonym(command)
-    kwargs = {}
-
-    if command in ["PING", "ERR_NOMOTD"]:
-        kwargs["message"] = params[-1]
-
-    elif command in ["PRIVMSG", "NOTICE"]:
-        nickmask(prefix, kwargs)
-        kwargs["target"] = params[0]
-        kwargs["message"] = params[-1]
-
-    elif command in ["JOIN"]:
-        nickmask(prefix, kwargs)
-        kwargs["channel"] = params[0]
-
-    elif command in ["QUIT"]:
-        nickmask(prefix, kwargs)
-        if params:
-            kwargs["message"] = params[0]
+    """TODO: Implement this function"""
+    prefix, command, param_values = split_line(msg)
+    
+    # Get the standardized command name
+    std_command = synonym(command)
+    
+    # Get the expected parameter names for this command
+    param_names = parameters(std_command)
+    
+    # Create the result dictionary
+    result = {'command': std_command}
+    
+    # Handle nickmask extraction if needed
+    if prefix and any(name in param_names for name in ['nick', 'user', 'host']):
+        nickmask(prefix, result)
+    
+    # Map parameter values to their names
+    for i, name in enumerate(param_names):
+        if name in ['nick', 'user', 'host']:
+            # These are already handled by nickmask() if prefix exists
+            continue
+        elif i < len(param_values):
+            result[name] = param_values[i]
         else:
-            kwargs["message"] = ''
-
-    elif command in ["PART"]:
-        nickmask(prefix, kwargs)
-        kwargs["channel"] = params[0]
-        if(len(params) > 1):
-            kwargs["message"] = params[-1]
-        else:
-            kwargs["message"] = ''
-
-    elif command in ["INVITE"]:
-        nickmask(prefix, kwargs)
-        kwargs["target"] = params[0]
-        kwargs["channel"] = params[1]
-
-    elif command in ["RPL_TOPIC", "RPL_NOTOPIC", "RPL_ENDOFNAMES"]:
-        kwargs["channel"] = params[1]
-        kwargs["message"] = params[2]
-
-    elif command in ["RPL_MOTDSTART", "RPL_MOTD", "RPL_ENDOFMOTD",
-                     "RPL_WELCOME", "RPL_YOURHOST", "RPL_CREATED",
-                     "RPL_LUSERCLIENT", "RPL_LUSERME"]:
-        kwargs["message"] = params[-1]
-
-    elif command in ["RPL_LUSEROP", "RPL_LUSERUNKNOWN", "RPL_LUSERCHANNELS"]:
-        kwargs["count"] = int(params[1])
-        if(len(params) > 2):
-            kwargs["message"] = params[-1]
-        else:
-            kwargs["message"] = ''
-
-    elif command in ["RPL_MYINFO", "RPL_BOUNCE"]:
-        kwargs["info"] = params[1:-1]
-        kwargs["message"] = params[-1]
-
-    else:
-        raise ValueError("Unknown command '{}'".format(command))
-
-    return command, kwargs
+            result[name] = ''
+    
+    return result
 
 
 def parameters(command):
