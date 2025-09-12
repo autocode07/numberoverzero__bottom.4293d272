@@ -175,7 +175,6 @@ def nickmask(prefix, kwargs):
     if "!" in prefix and "@" in prefix:
         # From a user
         kwargs['nick'], remainder = prefix.split('!', 1)
-        kwargs['user'], kwargs['host'] = remainder.split('@', 1)
     else:
         # From a server, probably the host
         kwargs['host'] = prefix
