@@ -210,58 +210,6 @@ def unpack_command(msg):
     if command in ["PING", "ERR_NOMOTD"]:
         kwargs["message"] = params[-1]
 
-    elif command in ["PRIVMSG", "NOTICE"]:
-        nickmask(prefix, kwargs)
-        kwargs["target"] = params[0]
-        kwargs["message"] = params[-1]
-
-    elif command in ["JOIN"]:
-        nickmask(prefix, kwargs)
-        kwargs["channel"] = params[0]
-
-    elif command in ["QUIT"]:
-        nickmask(prefix, kwargs)
-        if params:
-            kwargs["message"] = params[0]
-        else:
-            kwargs["message"] = ''
-
-    elif command in ["PART"]:
-        nickmask(prefix, kwargs)
-        kwargs["channel"] = params[0]
-        if(len(params) > 1):
-            kwargs["message"] = params[-1]
-        else:
-            kwargs["message"] = ''
-
-    elif command in ["INVITE"]:
-        nickmask(prefix, kwargs)
-        kwargs["target"] = params[0]
-        kwargs["channel"] = params[1]
-
-    elif command in ["RPL_TOPIC", "RPL_NOTOPIC", "RPL_ENDOFNAMES"]:
-        kwargs["channel"] = params[1]
-        kwargs["message"] = params[2]
-
-    elif command in ["RPL_MOTDSTART", "RPL_MOTD", "RPL_ENDOFMOTD",
-                     "RPL_WELCOME", "RPL_YOURHOST", "RPL_CREATED",
-                     "RPL_LUSERCLIENT", "RPL_LUSERME"]:
-        kwargs["message"] = params[-1]
-
-    elif command in ["RPL_LUSEROP", "RPL_LUSERUNKNOWN", "RPL_LUSERCHANNELS"]:
-        kwargs["count"] = int(params[1])
-        if(len(params) > 2):
-            kwargs["message"] = params[-1]
-        else:
-            kwargs["message"] = ''
-
-    elif command in ["RPL_MYINFO", "RPL_BOUNCE"]:
-        kwargs["info"] = params[1:-1]
-        kwargs["message"] = params[-1]
-
-    else:
-        raise ValueError("Unknown command '{}'".format(command))
-
     return command, kwargs
 
 
