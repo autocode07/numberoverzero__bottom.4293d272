@@ -32,6 +32,7 @@ class Connection(object):
 
     @property
     def connected(self):
+        """TODO: Implement this function"""
         return self._connected
 
     async def run(self):
